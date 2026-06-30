@@ -24,37 +24,37 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class TankBusterMixin {
 
     @Inject(method = "applyDamage", at = @At("HEAD"), cancellable = true)
-    private void onApplyDamage(ServerWorld world, DamageSource source, float amount, CallbackInfo ci) {
-        if (!(source.getAttacker() instanceof PlayerEntity player)) return;
+private void onApplyDamage(DamageSource source, float amount, CallbackInfo ci) {
+    if (!(source.getAttacker() instanceof PlayerEntity player)) return;
 
-        RegistryEntry<Enchantment> enchantEntry = world.getRegistryManager()
-            .getOrThrow(RegistryKeys.ENCHANTMENT)
-            .getOrThrow(ModEnchantments.TANK_BUSTER);
+    LivingEntity self = (LivingEntity)(Object)this;
 
-        int level = EnchantmentHelper.getLevel(enchantEntry, player.getMainHandStack());
-        if (level <= 0) return;
+    if (!(self.getWorld() instanceof ServerWorld world)) return;
 
-        LivingEntity self = (LivingEntity)(Object)this;
+    RegistryEntry<Enchantment> enchantEntry = world.getRegistryManager()
+        .get(RegistryKeys.ENCHANTMENT)
+        .entryOf(ModEnchantments.TANK_BUSTER);
 
-        if (self.isInvulnerableTo(world, source)) return;
+    int level = EnchantmentHelper.getLevel(enchantEntry, player.getMainHandStack());
+    if (level <= 0) return;
 
-        float armorValue = (float) self.getAttributeValue(EntityAttributes.ARMOR);
-        float toughness = (float) self.getAttributeValue(EntityAttributes.ARMOR_TOUGHNESS);
-        float reducedDamage = DamageUtil.getDamageLeft(self, amount, source, armorValue, toughness);
+    if (self.isInvulnerableTo(source)) return;
 
-        float piercePercent = level * 0.07F;
-        float trueDamage = amount * piercePercent;
-        float normalDamage = reducedDamage * (1 - piercePercent);
-        float finalDamage = trueDamage + normalDamage;
+    float armorValue = (float) self.getAttributeValue(EntityAttributes.GENERIC_ARMOR);
+    float toughness = (float) self.getAttributeValue(EntityAttributes.GENERIC_ARMOR_TOUGHNESS);
+    float reducedDamage = DamageUtil.getDamageLeft(self, amount, source, armorValue, toughness);
 
-        System.out.println("[DEBUG] raw=" + amount + " reduced=" + reducedDamage + " final=" + finalDamage);
+    float piercePercent = level * 0.07F;
+    float trueDamage = amount * piercePercent;
+    float normalDamage = reducedDamage * (1 - piercePercent);
+    float finalDamage = trueDamage + normalDamage;
 
-        // langsung apply damage ke health, skip semua proses vanilla
-        self.setHealth(self.getHealth() - finalDamage);
-        self.getDamageTracker().onDamage(source, finalDamage);
-        self.emitGameEvent(GameEvent.ENTITY_DAMAGE);
+    self.setHealth(self.getHealth() - finalDamage);
+    self.getDamageTracker().onDamage(source, finalDamage);
+    self.emitGameEvent(GameEvent.ENTITY_DAMAGE);
 
-        ci.cancel(); // stop method vanilla, kita udah handle manual
+    ci.cancel();
+}// stop method vanilla, kita udah handle manual
     }
 
     // @Inject(method = "applyArmorToDamage", at = @At("RETURN"), cancellable = true)
@@ -82,4 +82,3 @@ public class TankBusterMixin {
 
     //     cir.setReturnValue(trueDamage + normalDamage);
     // }
-}
