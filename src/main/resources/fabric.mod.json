@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "tb",
+	"version": "${version}",
+	"name": "tb",
+	"description": "Tired of pvp with tanky players? Use this enchantment, surely you won't be tired anymore!",
+	"authors": [
+		"Tiyoy"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/tb/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.tiyoy.tb.Tb"
+		],
+		"client": [
+			"net.tiyoy.tb.client.TbClient"
+		]
+	},
+	"mixins": [
+		"tb.mixins.json",
+		{
+			"config": "tb.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.4",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
